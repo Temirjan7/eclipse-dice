@@ -1,0 +1,348 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кубик Эклипса</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#17141b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Эклипс">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=Manrope:wght@400;600;700&display=swap">
+<style>
+/* Layout: phone-first single column — checks, mode, die, result lines, history */
+:root{
+  --bg:#efeae2; --surface:#f8f5ef; --fg:#26211c; --muted:#6f655a; --line:#d6cdbf;
+  --accent:#6a3fa0; --accent-fg:#fff;
+  --fail:#b0352b; --part:#a86a12; --cost:#2f6f96; --win:#357f45;
+  --display:"Cormorant SC",Georgia,serif; --body:"Manrope",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17141b; --surface:#221e28; --fg:#ece6f2; --muted:#a69eb0; --line:#3a3442;
+  --accent:#a77fe0; --accent-fg:#17141b;
+  --fail:#e2675c; --part:#e0a447; --cost:#6fb0d6; --win:#6cc07d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17141b; --surface:#221e28; --fg:#ece6f2; --muted:#a69eb0; --line:#3a3442;
+  --accent:#a77fe0; --accent-fg:#17141b;
+  --fail:#e2675c; --part:#e0a447; --cost:#6fb0d6; --win:#6cc07d; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px;
+  -webkit-tap-highlight-color:transparent}
+main{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-size:30px;margin:0;text-align:center;letter-spacing:.04em}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font:inherit;font-size:14px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.chip:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.custom{display:flex;gap:8px}
+.custom input{flex:1;min-width:0;font:inherit;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;font:inherit;font-size:13px;padding:9px 4px;border:0;background:none;color:var(--fg);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:600}
+.dice{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.die{width:150px;height:150px;border:0;background:none;padding:0;cursor:pointer;color:var(--fg);display:flex;flex-direction:column;align-items:center}
+.dice.many .die{width:110px;height:auto}
+.die svg{width:100%;aspect-ratio:1;display:block}
+.die .face{fill:var(--surface);stroke:var(--accent);stroke-width:3}
+.die .edge{stroke:var(--line);stroke-width:1.5;fill:none}
+.die .num{font-family:var(--display);font-size:64px;font-weight:700;fill:currentColor;font-variant-numeric:tabular-nums}
+.die .ghost{font-size:24px;fill:var(--muted)}
+.die .cap{font-size:12px;color:var(--muted);margin-top:2px}
+.die.rolling svg{animation:spin .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes spin{from{transform:rotate(-260deg) scale(.8)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.die.rolling svg{animation:none}}
+.die:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:12px}
+.rollbtn{font:inherit;font-weight:700;font-size:17px;padding:14px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-fg);cursor:pointer;width:100%}
+.lines{display:flex;flex-direction:column;gap:8px}
+.lineitem{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:10px;padding:10px 12px;font-size:14px;word-wrap:break-word}
+.lineitem b{color:var(--c)}
+.btn{font:inherit;font-weight:600;padding:12px 16px;border-radius:12px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;width:100%}
+.scale{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}
+.scale li{display:flex;gap:10px;padding:5px 10px;border-radius:8px}
+.scale li span:first-child{min-width:44px;font-weight:700;font-variant-numeric:tabular-nums}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.hist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}
+.hist li b{font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:center}
+.c-fail{--c:var(--fail);color:var(--fail)} .c-part{--c:var(--part);color:var(--part)} .c-cost{--c:var(--cost);color:var(--cost)} .c-win{--c:var(--win);color:var(--win)}
+.lineitem.c-fail,.lineitem.c-part,.lineitem.c-cost,.lineitem.c-win{color:var(--fg)}
+.empty{text-align:center;color:var(--muted);font-size:13px;margin:0}
+.lvl{margin:0 0 10px}
+.lvl h3{font-family:var(--display);font-size:18px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline}
+.lvl h3 small{font-family:var(--body);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.lvl ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.lvl li{font-size:14px;padding:4px 10px;border-radius:8px;background:var(--surface)}
+.lvl li span{color:var(--muted);font-size:12px}
+.lvl.locked li{opacity:.45}
+#schools{flex-wrap:wrap}#schools button{flex:1 1 45%}
+.tag{font-size:11px;color:var(--fail);margin-left:4px}
+.mylv{display:block;font-size:13px;margin:0 0 10px}.mylv select{font:inherit;margin-left:6px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.note{font-size:13px;color:var(--muted);margin:0 0 10px}
+.cp{cursor:pointer;user-select:none;-webkit-user-select:none;position:relative;padding-right:30px!important}
+.cp::after{content:"⧉";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px}
+.cp:active{background:var(--line)!important}
+.sh{background:var(--surface);border-radius:10px;padding:8px 10px;margin:0 0 6px}
+.sh .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;font-size:14px}
+.sh .t span{font-weight:400;font-size:11px;color:var(--muted);text-align:right}
+.sh .d{font-size:12px;color:var(--muted);margin:2px 0 6px}
+.sh .w{display:flex;gap:6px;flex-wrap:wrap}
+.sh .w button{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.sh .w button:active{background:var(--accent);color:var(--accent-fg)}
+.sh .w button small{color:var(--muted);font-size:10px;margin-left:3px}
+.sh .mv{font:inherit;font-size:11px;font-weight:400;color:var(--muted);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline}
+.sh .loc{font-size:13px;margin:0 0 8px;padding:6px 8px;border-radius:8px;background:var(--bg)}
+.sh .learn{font:inherit;font-size:13px;font-weight:600;width:100%;padding:8px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.sh .learn:active{background:var(--accent);color:var(--accent-fg)}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);text-align:center;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head><body>
+
+<main>
+  <h1>Кубик Эклипса</h1><p class="label">Кампания II · Элиас Морн</p>
+
+  <section>
+    <p class="label">Что проверяем — можно несколько</p>
+    <div class="chips" id="kinds" role="group" aria-label="Проверки"></div>
+  </section>
+  <div class="custom">
+    <input id="customName" type="text" placeholder="Своя проверка, например: выносливость" maxlength="30" aria-label="Своя проверка">
+    <button class="chip" id="addCustom" type="button">Добавить</button>
+  </div>
+
+  <section>
+    <p class="label">Условия</p>
+    <div class="seg" id="mode" role="group" aria-label="Условия броска">
+      <button type="button" data-m="dis">Помеха</button>
+      <button type="button" data-m="norm" aria-pressed="true">Обычно</button>
+      <button type="button" data-m="adv">Преимущество</button>
+    </div>
+  </section>
+
+  <div class="dice" id="dice"></div>
+  <button class="rollbtn" id="roll" type="button">Бросить</button>
+
+  <div class="lines" id="lines"></div>
+  <button class="btn" id="copy" type="button">Копировать для бота</button>
+
+  <details open>
+    <summary>Шкала</summary>
+    <ul class="scale" style="margin-top:8px">
+      <li class="c-fail"><span>1–5</span><span>Провал: заметили, подняли тревогу, ранен</span></li>
+      <li class="c-part"><span>6–10</span><span>Частичный успех: получилось, но с потерей, шумом или раной</span></li>
+      <li class="c-cost"><span>11–15</span><span>Успех с ценой: сделано, но остался след или свидетель</span></li>
+      <li class="c-win"><span>16–20</span><span>Чистый успех: всё прошло как задумано</span></li>
+    </ul>
+    <p class="empty" style="margin-top:8px">Преимущество — два кубика, берётся лучший. Помеха — берётся худший.</p>
+  </details>
+
+  <details open id="gifts"><summary>Дары Элиаса · кампания II</summary>
+  <div class="sh" style="margin-top:10px"><b>Магический источник</b><p class="d">При полном истощении — резерв 100%. Один раз за 24 игровых часа. Укажите текущее игровое время, не реальное.</p>
+  <div class="custom"><label>День <input id="gameDay" type="number" min="1" value="1" style="width:75px"></label><label>Время <input id="gameTime" type="time" value="08:00"></label></div>
+  <p id="sourceStatus" role="status"></p><button class="btn" id="useSource">Отметить срабатывание при 0%</button><button class="chip" id="undoSource" style="margin-top:6px">Отменить последнюю отметку</button></div>
+  <div id="giftList"></div></details>
+  <details id="grim">
+    <summary>Гримуар</summary>
+    <div class="seg" id="schools" role="group" aria-label="Школа" style="margin-top:8px"></div>
+    <div id="spells" style="margin-top:10px"></div>
+    <p class="empty" style="margin-top:8px">Нажми на заклинание — скопируется. Свой уровень выбери вверху школы, он запомнится. Бледным — пока недоступно; запрещённые и недоступные заклинания не копируются. Заклинание Эксперта выжимает запас почти досуха.</p>
+  </details>
+
+  <details>
+    <summary>История бросков</summary>
+    <ul class="hist" id="hist" style="margin-top:8px"></ul>
+  </details>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const BASE=[["скрытность","скрытность"],["атака","атаку"],["магия","магию"],["побег","побег"],["убеждение","убеждение"],["внимание","внимание"],["воля","волю"],["интеллект","интеллект"],["ловкость","ловкость"],["обман","обман"],["выносливость","выносливость"]];
+const BANDS={
+  fail:{name:"провал",text:"заметили, подняли тревогу, ранен"},
+  part:{name:"частичный успех",text:"получилось, но с потерей, шумом или раной"},
+  cost:{name:"успех с ценой",text:"сделано, но остался след или свидетель"},
+  win:{name:"чистый успех",text:"всё прошло как задумано"}
+};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let kinds=BASE.concat(store.get("ecl.custom",[]).filter(n=>!BASE.some(k=>k[0]===n)).map(n=>[n,n]));
+let selected=new Set(store.get("ecl.sel",["скрытность"]));
+let mode="norm";
+let results=[];
+let history=store.get("ecl.hist",[]);
+
+const $=id=>document.getElementById(id);
+function band(n){return n<=5?"fail":n<=10?"part":n<=15?"cost":"win"}
+function d20(){const a=new Uint32Array(1);let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=4294967280);return x%20+1}
+
+function renderKinds(){
+  const box=$("kinds");box.innerHTML="";
+  kinds.forEach(([label])=>{
+    const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=label;
+    b.setAttribute("aria-pressed",selected.has(label)?"true":"false");
+    b.onclick=()=>{selected.has(label)?selected.delete(label):selected.add(label);if(!selected.size)selected.add(label);store.set("ecl.sel",[...selected]);renderKinds();renderDice()};
+    box.appendChild(b);
+  });
+}
+function dieSVG(n,ghost){
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><polygon class="face" points="100,8 182,55 182,145 100,192 18,145 18,55"/><polyline class="edge" points="100,8 60,130 140,130 100,8"/><line class="edge" x1="60" y1="130" x2="18" y2="145"/><line class="edge" x1="140" y1="130" x2="182" y2="145"/><line class="edge" x1="60" y1="130" x2="100" y2="192"/><line class="edge" x1="140" y1="130" x2="100" y2="192"/><text class="num" x="100" y="${ghost?104:112}" text-anchor="middle" dominant-baseline="middle">${n??"?"}</text>${ghost?`<text class="num ghost" x="100" y="160" text-anchor="middle">${ghost}</text>`:""}</svg>`;
+}
+function renderDice(animate){
+  const box=$("dice");box.innerHTML="";
+  const list=kinds.filter(k=>selected.has(k[0]));
+  box.classList.toggle("many",list.length>1);
+  list.forEach(([label])=>{
+    const r=results.find(x=>x.kind===label);
+    const b=document.createElement("button");b.type="button";b.className="die"+(r?" c-"+band(r.value):"");
+    b.setAttribute("aria-label","Бросить: "+label);
+    const ghost=r&&r.pair?`${r.pair[0]} · ${r.pair[1]}`:"";
+    b.innerHTML=dieSVG(r?r.value:null,ghost);const cap=document.createElement("span");cap.className="cap";cap.textContent=label;b.appendChild(cap);
+    b.onclick=()=>roll([label]);
+    if(animate&&animate.includes(label))requestAnimationFrame(()=>b.classList.add("rolling"));
+    box.appendChild(b);
+  });
+}
+function lineText(r){
+  const k=kinds.find(x=>x[0]===r.kind);const acc=k?k[1]:r.kind;const B=BANDS[band(r.value)];
+  const m=r.pair?(mode==="adv"||r.m==="adv"?" с преимуществом":" с помехой"):"";
+  return `(бросок на ${acc}${r.m==="adv"?" с преимуществом":r.m==="dis"?" с помехой":""}: ${r.value} — ${B.name}: ${B.text})`;
+}
+function renderLines(){
+  const box=$("lines");box.innerHTML="";
+  const list=results.filter(r=>selected.has(r.kind));
+  if(!list.length){box.innerHTML='<p class="empty">Выбери проверки и нажми «Бросить» или на сам кубик</p>';return}
+  list.forEach(r=>{const d=document.createElement("div");d.className="lineitem c-"+band(r.value);d.textContent=lineText(r);box.appendChild(d)});
+}
+function renderHist(){
+  const ul=$("hist");ul.innerHTML="";
+  if(!history.length){ul.innerHTML='<li>Пока пусто</li>';return}
+  history.forEach(h=>{const li=document.createElement("li");const a=document.createElement("span"),b=document.createElement("b");a.textContent=h.t+" · "+h.kind;b.className="c-"+band(h.value);b.textContent=h.value;li.append(a,b);ul.appendChild(li)});
+}
+function roll(only){
+  const list=only||kinds.filter(k=>selected.has(k[0])).map(k=>k[0]);
+  const t=new Date().toTimeString().slice(0,5);
+  list.forEach(kind=>{
+    let value,pair=null;
+    if(mode==="norm"){value=d20()}else{const a=d20(),b=d20();pair=[a,b];value=mode==="adv"?Math.max(a,b):Math.min(a,b)}
+    results=results.filter(r=>r.kind!==kind);results.push({kind,value,pair,m:mode});
+    history.unshift({kind,value,t});
+  });
+  history=history.slice(0,15);store.set("ecl.hist",history);
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  renderDice(list);renderLines();renderHist();
+}
+$("roll").onclick=()=>roll();
+$("mode").querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;$("mode").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))});
+$("addCustom").onclick=()=>{
+  const n=$("customName").value.trim().toLowerCase();if(!n)return;
+  if(!kinds.some(k=>k[0]===n)){kinds.push([n,n]);const c=store.get("ecl.custom",[]);c.push(n);store.set("ecl.custom",c)}
+  selected.add(n);store.set("ecl.sel",[...selected]);$("customName").value="";renderKinds();renderDice();
+};
+$("copy").onclick=()=>{
+  const list=results.filter(r=>selected.has(r.kind));const btn=$("copy");
+  if(!list.length){btn.textContent="Сначала брось";setTimeout(()=>btn.textContent="Копировать для бота",1400);return}
+  const text=list.map(lineText).join("\n");
+  const done=()=>{btn.textContent="Скопировано";setTimeout(()=>btn.textContent="Копировать для бота",1500)};
+  const fallback=()=>{const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){btn.textContent="Выдели текст вручную"}ta.remove()};
+  try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
+};
+const LEVELS=["Новичок","Ученик","Адепт","Эксперт","Мастер"];
+const NECRO=" некромантия";
+const GRIM={
+  "Тень":{gift:1,def:3,note:"Редчайший дар. Слабеет на ярком свету и рядом с магом Света.",lv:[
+    [["Сгусток тьмы","гасит свечу, затемняет угол"],["Ночное зрение",""],["Тихий шаг","шаги не слышны"]],
+    [["Растворение во тьме","невидим в тени, пока не бежит"],["Теневой клинок",""],["Шёпот теней","слышит разговор в соседней тени"]],
+    [["Шаг сквозь тень","до 30 шагов, из тени в видимую тень"],["Теневые щупальца","держат, душат"],["Плащ тьмы","гасит свет вокруг"]],
+    [["Теневые путы","тьма сковывает нескольких врагов"],["Теневой двойник","отвлекает и бьёт"],["Поглощение света","зал погружается во тьму"]],
+    [["Затмение","день становится ночью над округой"],["Теневой облик","бесплотен, сквозь стены"]]]},
+  "Свет":{gift:1,def:-1,note:"Редчайший дар. Слабеет во тьме, гасит Тень.",lv:[
+    [["Свеча","огонёк в ладони"],["Тёплая ладонь","снимает боль"]],
+    [["Луч света","ослепляет"],["Малый щит света",""]],
+    [["Солнечное копьё","жжёт тьму и нежить"],["Исцеляющий свет",""],["Изгнание тени","развеивает теневые чары"]],
+    [["Ореол","аура, где Тень не действует"],["Великий щит света",""]],
+    [["Рассвет","свет над округой, Тень бессильна"],["Очищение","сжигает проклятия и тьму"]]]},
+  "Разрушение":{def:3,note:"Огонь поджигает, холод замедляет, молния жжёт магию врага.",lv:[
+    [["Пламя",""],["Мороз",""],["Искры",""]],
+    [["Огненная стрела",""],["Ледяной шип",""],["Молния",""],["Руны огня, холода, молнии","ловушка"]],
+    [["Огненный шар","взрыв"],["Ледяная буря",""],["Цепная молния","несколько целей"],["Плащи огня, холода, молнии","аура вокруг тела"]],
+    [["Испепеление",""],["Ледяное копьё",""],["Удар грома",""],["Стены огня, холода, молний",""]],
+    [["Огненный шторм",""],["Метель",""],["Грозовой шторм",""]]]},
+  "Восстановление":{def:0,note:"Против нежити работает только эта школа и Свет.",lv:[
+    [["Исцеление","себя"],["Малый оберег","щит от магии"]],
+    [["Быстрое заживление","себя, разом"],["Исцеляющие руки","другого"],["Прочный оберег",""],["Солнечный огонь","шар света, жжёт нежить"],["Отпугивание слабой нежити",""]],
+    [["Закрытие ран","себя, сильно"],["Исцеление других","сильно"],["Великий оберег",""],["Гибель вампиров","взрыв солнечного света по нежити"],["Солнечная аура","нежить рядом горит"],["Отпугивание нежити",""],["Изгнание слабой нежити",""]],
+    [["Великое исцеление","себя и всех рядом"],["Круг защиты","нежить не войдёт"],["Изгнание нежити",""],["Восстановление магии","половина запаса, раз за бой"]],
+    [["Погибель нежити","поджигает мертвецов"],["Круг стражи","защита и лечение"]]]},
+  "Изменение":{def:0,note:"Защита тела, свет, телекинез, паралич. Телепортации нет: она почти невозможна.",lv:[
+    [["Дубовая кожа","слабая броня"],["Свеча","шар света над головой"],["Равновесие","здоровье в магию"]],
+    [["Каменная кожа",""],["Магический свет","шар света, летит куда брошен"]],
+    [["Железная кожа",""],["Обнаружение жизни","видеть живых сквозь стены"],["Телекинез",""],["Подводное дыхание",""],["Превращение руды",""],["Пепельный панцирь","цель застывает в пепле"]],
+    [["Эбонитовая кожа",""],["Обнаружение мёртвых",""],["Паралич",""],["Пепельная руна","ловушка"]],
+    [["Драконья кожа","почти неуязвим недолго"],["Массовый паралич",""]]]},
+  "Колдовство":{def:3,note:"Законно. Поднимать мёртвых — некромантия, судит Инквизиция. Обычно одно призванное существо; у Элиаса врождённый дар — два сразу, каждое тянет запас.",lv:[
+    [["Призыв фамильяра","призрачный волк"],["Призванный меч",""],["Поднять зомби","слабый мертвец"+NECRO]],
+    [["Огненный атронах",""],["Огненный фамильяр","взрывается при ударе"],["Призванный топор",""],["Связывание душ","душа в камень"],["Оживить труп",NECRO]],
+    [["Ледяной атронах","голем"],["Призванный лук","с колчаном"],["Искатель","даэдра-щупальце"],["Изгнание даэдра",""],["Восставший мертвец",NECRO]],
+    [["Грозовой атронах",""],["Призыв дреморы","кинрив или кинмарчер"],["Подчинение даэдра","чужой призыв станет твоим"],["Изгнание даэдра — сильное",""],["Ужасный зомби",NECRO]],
+    [["Огненный, ледяной, грозовой страж","атронах навсегда"],["Мёртвый раб","мертвец навсегда"+NECRO]]]},
+  "Иллюзия":{def:0,note:"Разум, страх, ярость, невидимость. Слабее против сильных духом.",lv:[
+    [["Ясновидение","путь к цели"],["Отвага","союзник не бежит"],["Ярость","цель нападает на ближнего"]],
+    [["Успокоение",""],["Страх","цель бежит"],["Приглушение","шаги не слышны"]],
+    [["Безумие","ярость на всех вокруг"],["Сплочение","союзники смелее"]],
+    [["Невидимость",""],["Умиротворение","сильнее успокоения"],["Бегство","страх на всех вокруг"]],
+    [["Призыв к оружию",""],["Гармония","всех вокруг"],["Истерия",""],["Хаос","все дерутся со всеми"]]]},
+  "Алхимия":{def:-1,note:"Справочник: зелья, яды и ингредиенты. Элиасу недоступна практика.",lv:[[],[],[],[],[]]},
+  "Зачарование":{def:0,note:"Нужен камень душ: чем больше душа, тем сильнее чары.",lv:[
+    [["Слабые чары","малый камень, одно свойство"]],
+    [["Чары оружия","огонь, холод, искры, урон"],["Чары брони","защита, сопротивление"]],
+    [["Поглощение","кража здоровья или магии"],["Средние камни",""]],
+    [["Большие и великие камни","сильные чары"]],
+    [["Два свойства на вещь",""],["Чёрные камни","души людей"+NECRO]]]}
+};
+const allowed=new Set(["Колдовство","Разрушение","Тень"]);
+let myLv=Object.assign(Object.fromEntries(Object.keys(GRIM).map(k=>[k,allowed.has(k)?3:-1])),store.get("ecl2.lv",{}));
+Object.keys(GRIM).forEach(k=>{if(!allowed.has(k))myLv[k]=-1});
+let school=store.get("ecl.school","Тень"); if(!GRIM[school]) school="Тень";
+function renderSchools(){
+  const box=$("schools");box.innerHTML="";
+  Object.keys(GRIM).forEach(s=>{const b=document.createElement("button");b.type="button";b.textContent=s;b.setAttribute("aria-pressed",s===school?"true":"false");b.onclick=()=>{school=s;store.set("ecl.school",s);renderSchools();renderSpells()};box.appendChild(b)});
+}
+function renderSpells(){
+  const g=GRIM[school],box=$("spells"),my=myLv[school];
+  const opts=[["-1",g.gift?"Дар не пробудился":"Не изучал"]].concat(LEVELS.map((l,i)=>[String(i),l]));
+  box.innerHTML=(g.note?`<p class="note">${g.note}${allowed.has(school)?"":" Только справочник: Элиасу недоступно."}</p>`:"")+`<label class="mylv">Мой уровень: <select id="lvSel"${allowed.has(school)?"":" disabled"}>${opts.map(([v,t])=>`<option value="${v}"${String(my)===v?" selected":""}>${t}</option>`).join("")}</select></label>`;
+  $("lvSel").onchange=e=>{myLv[school]=+e.target.value;store.set("ecl2.lv",myLv);renderSpells();toast(school+": "+(myLv[school]<0?opts[0][1]:LEVELS[myLv[school]]))};
+  g.lv.forEach((list,i)=>{
+    const sec=document.createElement("div");sec.className="lvl"+(i>my?" locked":"");
+    const tag=i===my?"твой уровень":i>my?"недоступно":"";
+    const costly=i===3&&my>=3?' <span class="tag">почти весь запас</span>':"";
+    sec.innerHTML=`<h3>${LEVELS[i]}<small>${tag}</small></h3><ul>${list.map(([n,d])=>{const nec=d.includes("некромантия");const dd=d.replace(NECRO,"").replace("некромантия","").trim();return `<li ${i<=my&&!nec&&allowed.has(school)?`class="cp" data-copy="${g.gift?"дар":"заклинание"} «${n}» (${school}, ${LEVELS[i]})"`:""}>${n}${dd?` <span>— ${dd}</span>`:""}${nec?'<span class="tag">некромантия</span>':""}${costly}</li>`}).join("")}</ul>`;
+    box.appendChild(sec);
+  });
+}
+function copyText(text,msg){
+  const done=()=>toast(msg||"Скопировано: "+text);
+  const fallback=()=>{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Не удалось скопировать")}ta.remove()};
+  try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
+}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1600)}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-copy]");if(el)copyText(el.dataset.copy)});
+
+const gifts=[
+["Две души","Два призванных существа; отдельные затраты на каждого."],
+["Поглощение магии","50% на каждое направленное вражеское заклинание. Монету бросает рассказчик; физические удары не поглощаются."],
+["Магический гений","Преимущество при изучении заклинаний и трактатов, разработке техник."],
+["Стихийное усиление призыва","Огонь, холод или молнии; затраты магии и проверка при риске."],
+["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
+["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
+for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
+let sourceUses=store.get("ecl2.sourceUses",[]);const savedGame=store.get("ecl2.game",{day:1,time:"08:00"});$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
+function gameNow(){const d=Number($("gameDay").value),t=$("gameTime").value;if(!Number.isInteger(d)||d<1||!/^\d{2}:\d{2}$/.test(t))return null;const [h,m]=t.split(":").map(Number);return (d-1)*1440+h*60+m}
+function fmtGame(n){return "день "+(Math.floor(n/1440)+1)+", "+String(Math.floor(n%1440/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function sourceState(){const now=gameNow(),last=sourceUses.at(-1),ready=last===undefined?null:last+1440;const ok=now!==null&&(ready===null||now>=ready);$("useSource").disabled=!ok;$("undoSource").disabled=!sourceUses.length;$("sourceStatus").textContent=now===null?"Укажите игровое время":ok?"Доступен" : "Недоступен до "+fmtGame(ready);if(now!==null)store.set("ecl2.game",{day:Number($("gameDay").value),time:$("gameTime").value});return ok}
+$("gameDay").oninput=sourceState;$("gameTime").oninput=sourceState;$("useSource").onclick=()=>{if(!sourceState())return;sourceUses.push(gameNow());store.set("ecl2.sourceUses",sourceUses);sourceState();copyText("(Магический источник: резерв восстановлен с 0% до 100%, "+fmtGame(gameNow())+")")};$("undoSource").onclick=()=>{sourceUses.pop();store.set("ecl2.sourceUses",sourceUses);sourceState()};sourceState();
+
+renderSchools();renderSpells();
+renderKinds();renderDice();renderLines();renderHist();
+</script>
+</body></html>
