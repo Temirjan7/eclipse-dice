@@ -143,9 +143,9 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
   <p id="sourceStatus" role="status"></p><button class="btn" id="useSource">Отметить срабатывание при 0%</button><button class="chip" id="undoSource" style="margin-top:6px">Отменить последнюю отметку</button></div>
   <div id="giftList"></div></details>
   <details id="grim">
-    <summary>Гримуар · день 2, 08:00</summary>
+    <summary>Гримуар · день 3, 09:50</summary>
     <div class="sh"><b>Экономичный призыв — освоено</b><p class="d">Колдовство, Эксперт. Стоимость призыва существа × 0,75 (−25%), включая каждый из двух призывов. Сила существ не снижается. Не распространяется на стихийное усиление или прочие заклинания.</p></div>
-    <p class="empty">Состояние по летописи: здоровье 100%, магия 100%, источник доступен, активных призывов нет. Версия: день 2, 08:00.</p>
+    <div class="sh cp" data-copy="(проверить технику «Экономичное Разрушение»)"><b>Экономичное Разрушение</b><p class="d">Теория освоена; практическая проверка с преимуществом. Скидка 25% только после успеха.</p></div><p class="empty">Состояние по летописи: здоровье 100%, магия 100%, источник недоступен до дня 3, 15:00, активных призывов нет. Версия: день 3, 09:50.</p>
     <div class="seg" id="schools" role="group" aria-label="Школа" style="margin-top:8px"></div>
     <div id="spells" style="margin-top:10px"></div>
     <p class="empty" style="margin-top:8px">Нажми на заклинание — скопируется. Свой уровень выбери вверху школы, он запомнится. Бледным — пока недоступно; запрещённые и недоступные заклинания не копируются. Заклинание Эксперта выжимает запас почти досуха.</p>
@@ -207,7 +207,7 @@ function renderDice(animate){
 function lineText(r){
   const k=kinds.find(x=>x[0]===r.kind);const acc=k?k[1]:r.kind;const B=BANDS[band(r.value)];
   const m=r.pair?(mode==="adv"||r.m==="adv"?" с преимуществом":" с помехой"):"";
-  return `(бросок на ${acc}${r.m==="adv"?" с преимуществом":r.m==="dis"?" с помехой":""}: ${r.value} — ${B.name}: ${B.text})`;
+  return `(бросок на ${acc}${r.m==="adv"?" с преимуществом":r.m==="dis"?" с помехой":""}: ${r.value} — ${B.name}: ${B.text}${r.pair?"; кубики: "+r.pair.join(" и "):""})`;
 }
 function renderLines(){
   const box=$("lines");box.innerHTML="";
@@ -244,9 +244,7 @@ $("copy").onclick=()=>{
   const list=results.filter(r=>selected.has(r.kind));const btn=$("copy");
   if(!list.length){btn.textContent="Сначала брось";setTimeout(()=>btn.textContent="Копировать для бота",1400);return}
   const text=list.map(lineText).join("\n");
-  const done=()=>{btn.textContent="Скопировано";setTimeout(()=>btn.textContent="Копировать для бота",1500)};
-  const fallback=()=>{const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){btn.textContent="Выдели текст вручную"}ta.remove()};
-  try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
+  copyText(text,"Броски скопированы");
 };
 const LEVELS=["Новичок","Ученик","Адепт","Эксперт","Мастер"];
 const NECRO=" некромантия";
@@ -286,7 +284,7 @@ const GRIM={
     [["Огненный атронах",""],["Огненный фамильяр","взрывается при ударе"],["Призванный топор",""],["Связывание душ","душа в камень"],["Оживить труп",NECRO]],
     [["Ледяной атронах","голем"],["Призванный лук","с колчаном"],["Искатель","даэдра-щупальце"],["Изгнание даэдра",""],["Восставший мертвец",NECRO]],
     [["Грозовой атронах",""],["Призыв дреморы","кинрив или кинмарчер"],["Подчинение даэдра","чужой призыв станет твоим"],["Изгнание даэдра — сильное",""],["Ужасный зомби",NECRO]],
-    [["Огненный, ледяной, грозовой страж","атронах навсегда"],["Мёртвый раб","мертвец навсегда"+NECRO]]]},
+    [["Огненный страж","освоен; бессрочный призыв"],["Ледяной страж","ещё не освоен"],["Грозовой страж","ещё не освоен"],["Мёртвый раб","мертвец навсегда"+NECRO]]]},
   "Иллюзия":{def:0,note:"Разум, страх, ярость, невидимость. Слабее против сильных духом.",lv:[
     [["Ясновидение","путь к цели"],["Отвага","союзник не бежит"],["Ярость","цель нападает на ближнего"]],
     [["Успокоение",""],["Страх","цель бежит"],["Приглушение","шаги не слышны"]],
@@ -303,7 +301,7 @@ const GRIM={
 };
 const allowed=new Set(["Колдовство","Разрушение","Тень"]);
 let myLv=Object.assign(Object.fromEntries(Object.keys(GRIM).map(k=>[k,allowed.has(k)?3:-1])),store.get("ecl2.lv",{}));
-Object.keys(GRIM).forEach(k=>{if(!allowed.has(k))myLv[k]=-1});
+Object.keys(GRIM).forEach(k=>{if(!allowed.has(k))myLv[k]=-1}); if(!store.get("ecl2.masterDay3",false)){myLv["Колдовство"]=4;myLv["Разрушение"]=3;myLv["Тень"]=3;store.set("ecl2.lv",myLv);store.set("ecl2.masterDay3",true);}
 let school=store.get("ecl.school","Тень"); if(!GRIM[school]) school="Тень";
 function renderSchools(){
   const box=$("schools");box.innerHTML="";
@@ -318,13 +316,13 @@ function renderSpells(){
     const sec=document.createElement("div");sec.className="lvl"+(i>my?" locked":"");
     const tag=i===my?"твой уровень":i>my?"недоступно":"";
     const costly=i===3&&my>=3?' <span class="tag">почти весь запас</span>':"";
-    sec.innerHTML=`<h3>${LEVELS[i]}<small>${tag}</small></h3><ul>${list.map(([n,d])=>{const nec=d.includes("некромантия");const dd=d.replace(NECRO,"").replace("некромантия","").trim();return `<li ${i<=my&&!nec&&allowed.has(school)?`class="cp" data-copy="${g.gift?"дар":"заклинание"} «${n}» (${school}, ${LEVELS[i]})"`:""}>${n}${dd?` <span>— ${dd}</span>`:""}${nec?'<span class="tag">некромантия</span>':""}${costly}</li>`}).join("")}</ul>`;
+    sec.innerHTML=`<h3>${LEVELS[i]}<small>${tag}</small></h3><ul>${list.map(([n,d])=>{const nec=d.includes("некромантия");const dd=d.replace(NECRO,"").replace("некромантия","").trim();return `<li ${i<=my&&!nec&&allowed.has(school)&&!d.includes("ещё не освоен")?`class="cp" data-copy="${g.gift?"дар":"заклинание"} «${n}» (${school}, ${LEVELS[i]})"`:""}>${n}${dd?` <span>— ${dd}</span>`:""}${nec?'<span class="tag">некромантия</span>':""}${costly}</li>`}).join("")}</ul>`;
     box.appendChild(sec);
   });
 }
 function copyText(text,msg){
   const done=()=>toast(msg||"Скопировано: "+text);
-  const fallback=()=>{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Не удалось скопировать")}ta.remove()};
+  const fallback=()=>{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();if(ok)done();else window.prompt("Скопируйте текст вручную:",text)};
   try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
 }
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1600)}
@@ -338,7 +336,7 @@ const gifts=[
 ["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
 ["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
 for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
-let sourceUses=store.get("ecl2.sourceUses",[]);const savedGame=store.get("ecl2.game",{day:2,time:"08:00"}); if(!store.get("ecl2.economyDay2",false)){savedGame.day=2;savedGame.time="08:00";sourceUses=[];store.set("ecl2.sourceUses",sourceUses);store.set("ecl2.economyDay2",true);}$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
+let sourceUses=store.get("ecl2.sourceUses",[]);const savedGame=store.get("ecl2.game",{day:3,time:"09:50"}); if(!store.get("ecl2.economyDay2",false)){savedGame.day=2;savedGame.time="08:00";sourceUses=[];store.set("ecl2.sourceUses",sourceUses);store.set("ecl2.economyDay2",true);}if(!store.get("ecl2.sourceDay3",false)){savedGame.day=3;savedGame.time="09:50";sourceUses=[2340];store.set("ecl2.sourceUses",sourceUses);store.set("ecl2.sourceDay3",true);}$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
 function gameNow(){const d=Number($("gameDay").value),t=$("gameTime").value;if(!Number.isInteger(d)||d<1||!/^\d{2}:\d{2}$/.test(t))return null;const [h,m]=t.split(":").map(Number);return (d-1)*1440+h*60+m}
 function fmtGame(n){return "день "+(Math.floor(n/1440)+1)+", "+String(Math.floor(n%1440/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
 function sourceState(){const now=gameNow(),last=sourceUses.at(-1),ready=last===undefined?null:last+1440;const ok=now!==null&&(ready===null||now>=ready);$("useSource").disabled=!ok;$("undoSource").disabled=!sourceUses.length;$("sourceStatus").textContent=now===null?"Укажите игровое время":ok?"Доступен" : "Недоступен до "+fmtGame(ready);if(now!==null)store.set("ecl2.game",{day:Number($("gameDay").value),time:$("gameTime").value});return ok}
