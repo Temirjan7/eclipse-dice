@@ -143,7 +143,9 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
   <p id="sourceStatus" role="status"></p><button class="btn" id="useSource">Отметить срабатывание при 0%</button><button class="chip" id="undoSource" style="margin-top:6px">Отменить последнюю отметку</button></div>
   <div id="giftList"></div></details>
   <details id="grim">
-    <summary>Гримуар</summary>
+    <summary>Гримуар · день 2, 08:00</summary>
+    <div class="sh"><b>Экономичный призыв — освоено</b><p class="d">Колдовство, Эксперт. Стоимость призыва существа × 0,75 (−25%), включая каждый из двух призывов. Сила существ не снижается. Не распространяется на стихийное усиление или прочие заклинания.</p></div>
+    <p class="empty">Состояние по летописи: здоровье 100%, магия 100%, источник доступен, активных призывов нет. Версия: день 2, 08:00.</p>
     <div class="seg" id="schools" role="group" aria-label="Школа" style="margin-top:8px"></div>
     <div id="spells" style="margin-top:10px"></div>
     <p class="empty" style="margin-top:8px">Нажми на заклинание — скопируется. Свой уровень выбери вверху школы, он запомнится. Бледным — пока недоступно; запрещённые и недоступные заклинания не копируются. Заклинание Эксперта выжимает запас почти досуха.</p>
@@ -279,7 +281,7 @@ const GRIM={
     [["Железная кожа",""],["Обнаружение жизни","видеть живых сквозь стены"],["Телекинез",""],["Подводное дыхание",""],["Превращение руды",""],["Пепельный панцирь","цель застывает в пепле"]],
     [["Эбонитовая кожа",""],["Обнаружение мёртвых",""],["Паралич",""],["Пепельная руна","ловушка"]],
     [["Драконья кожа","почти неуязвим недолго"],["Массовый паралич",""]]]},
-  "Колдовство":{def:3,note:"Законно. Поднимать мёртвых — некромантия, судит Инквизиция. Обычно одно призванное существо; у Элиаса врождённый дар — два сразу, каждое тянет запас.",lv:[
+  "Колдовство":{def:3,note:"Законно. Поднимать мёртвых — некромантия, судит Инквизиция. Обычно одно призванное существо; у Элиаса врождённый дар — два сразу, каждое тянет запас. Освоен экономичный призыв: каждое призванное существо стоит 75% обычной стоимости.",lv:[
     [["Призыв фамильяра","призрачный волк"],["Призванный меч",""],["Поднять зомби","слабый мертвец"+NECRO]],
     [["Огненный атронах",""],["Огненный фамильяр","взрывается при ударе"],["Призванный топор",""],["Связывание душ","душа в камень"],["Оживить труп",NECRO]],
     [["Ледяной атронах","голем"],["Призванный лук","с колчаном"],["Искатель","даэдра-щупальце"],["Изгнание даэдра",""],["Восставший мертвец",NECRO]],
@@ -336,7 +338,7 @@ const gifts=[
 ["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
 ["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
 for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
-let sourceUses=store.get("ecl2.sourceUses",[]);const savedGame=store.get("ecl2.game",{day:1,time:"08:00"});$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
+let sourceUses=store.get("ecl2.sourceUses",[]);const savedGame=store.get("ecl2.game",{day:2,time:"08:00"}); if(!store.get("ecl2.economyDay2",false)){savedGame.day=2;savedGame.time="08:00";sourceUses=[];store.set("ecl2.sourceUses",sourceUses);store.set("ecl2.economyDay2",true);}$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
 function gameNow(){const d=Number($("gameDay").value),t=$("gameTime").value;if(!Number.isInteger(d)||d<1||!/^\d{2}:\d{2}$/.test(t))return null;const [h,m]=t.split(":").map(Number);return (d-1)*1440+h*60+m}
 function fmtGame(n){return "день "+(Math.floor(n/1440)+1)+", "+String(Math.floor(n%1440/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
 function sourceState(){const now=gameNow(),last=sourceUses.at(-1),ready=last===undefined?null:last+1440;const ok=now!==null&&(ready===null||now>=ready);$("useSource").disabled=!ok;$("undoSource").disabled=!sourceUses.length;$("sourceStatus").textContent=now===null?"Укажите игровое время":ok?"Доступен" : "Недоступен до "+fmtGame(ready);if(now!==null)store.set("ecl2.game",{day:Number($("gameDay").value),time:$("gameTime").value});return ok}
