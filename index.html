@@ -138,7 +138,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
   </details>
 
   <details open id="gifts"><summary>Дары Элиаса · кампания III</summary>
-  <div class="sh" style="margin-top:10px"><b>Магический источник</b><p class="d">При истощении — резерв 100% по указанию игрока. Один раз за 24 игровых часа. Укажите текущее игровое время, не реальное.</p>
+  <div class="sh" style="margin-top:10px"><b>Магический источник</b><p class="d">При истощении — резерв 100% по указанию игрока. Кампания III, день 1, 16:00: резерв 70/100, Источник использован. Один раз за 24 игровых часа. Укажите текущее игровое время, не реальное.</p>
   <div class="custom"><label>День <input id="gameDay" type="number" min="1" value="1" style="width:75px"></label><label>Время <input id="gameTime" type="time" value="08:00"></label></div>
   <p id="sourceStatus" role="status"></p><button class="btn" id="useSource">Активировать источник</button><button class="chip" id="undoSource" style="margin-top:6px">Отменить последнюю отметку</button></div>
   <div id="giftList"></div></details>
@@ -314,7 +314,7 @@ function renderSpells(){
   g.lv.forEach((list,i)=>{
     const sec=document.createElement("div");sec.className="lvl"+(i>my?" locked":"");
     const tag=i===my?"твой уровень":i>my?"недоступно":"";
-    const costly=i===3&&my>=3?' <span class="tag">почти весь запас</span>':"";
+    const costly=' <span class="tag">'+[5,10,25,75,100][i]+' магии</span>';
     sec.innerHTML=`<h3>${LEVELS[i]}<small>${tag}</small></h3><ul>${list.map(([n,d])=>{const nec=d.includes("некромантия");const dd=d.replace(NECRO,"").replace("некромантия","").trim();return `<li ${i<=my&&!nec&&allowed.has(school)&&!d.includes("ещё не освоен")?`class="cp" data-copy="${g.gift?"дар":"заклинание"} «${n}» (${school}, ${LEVELS[i]})"`:""}>${n}${dd?` <span>— ${dd}</span>`:""}${nec?'<span class="tag">некромантия</span>':""}${costly}</li>`}).join("")}</ul>`;
     box.appendChild(sec);
   });
@@ -331,11 +331,11 @@ const gifts=[
 ["Две души","Два призванных существа; отдельные затраты на каждого."],
 ["Поглощение магии","50% на каждое направленное вражеское заклинание. Монету бросает рассказчик; физические удары не поглощаются."],
 ["Магический гений","Преимущество при изучении заклинаний и трактатов, разработке техник."],
-["Стихийное усиление призыва","Огонь, холод или молнии; затраты магии и проверка при риске."],
+["Стихийное усиление призыва","Огонь, холод или молнии; 15 магии за каждое существо, проверка при риске."],
 ["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
 ["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
 for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
-let sourceUses=store.get("ecl3.sourceUses",[]);const savedGame=store.get("ecl3.game",{day:1,time:"08:00"});$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
+let sourceUses=store.get("ecl3.sourceUses",[]);if(!store.get("ecl3.balance960",false)){if(!sourceUses.includes(960))sourceUses.push(960);sourceUses.sort((a,b)=>a-b);store.set("ecl3.sourceUses",sourceUses);store.set("ecl3.game",{day:1,time:"16:00"});store.set("ecl3.balance960",true);}const savedGame=store.get("ecl3.game",{day:1,time:"08:00"});$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
 function gameNow(){const d=Number($("gameDay").value),t=$("gameTime").value;if(!Number.isInteger(d)||d<1||!/^\d{2}:\d{2}$/.test(t))return null;const [h,m]=t.split(":").map(Number);return (d-1)*1440+h*60+m}
 function fmtGame(n){return "день "+(Math.floor(n/1440)+1)+", "+String(Math.floor(n%1440/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
 function sourceState(){const now=gameNow(),last=sourceUses.at(-1),ready=last===undefined?null:last+1440;const ok=now!==null&&(ready===null||now>=ready);$("useSource").disabled=!ok;$("undoSource").disabled=!sourceUses.length;$("sourceStatus").textContent=now===null?"Укажите игровое время":ok?"Доступен" : "Недоступен до "+fmtGame(ready);if(now!==null)store.set("ecl3.game",{day:Number($("gameDay").value),time:$("gameTime").value});return ok}
