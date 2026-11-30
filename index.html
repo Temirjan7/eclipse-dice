@@ -100,7 +100,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
 </head><body>
 
 <main>
-  <h1>Кубик Эклипса</h1><p class="label">Кампания II · Элиас Морн</p>
+  <h1>Кубик Эклипса</h1><p class="label">Кампания III · Элиас Морн</p>
 
   <section>
     <p class="label">Что проверяем — можно несколько</p>
@@ -137,15 +137,14 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
     <p class="empty" style="margin-top:8px">Преимущество — два кубика, берётся лучший. Помеха — берётся худший.</p>
   </details>
 
-  <details open id="gifts"><summary>Дары Элиаса · кампания II</summary>
+  <details open id="gifts"><summary>Дары Элиаса · кампания III</summary>
   <div class="sh" style="margin-top:10px"><b>Магический источник</b><p class="d">При истощении — резерв 100% по указанию игрока. Один раз за 24 игровых часа. Укажите текущее игровое время, не реальное.</p>
   <div class="custom"><label>День <input id="gameDay" type="number" min="1" value="1" style="width:75px"></label><label>Время <input id="gameTime" type="time" value="08:00"></label></div>
   <p id="sourceStatus" role="status"></p><button class="btn" id="useSource">Активировать источник</button><button class="chip" id="undoSource" style="margin-top:6px">Отменить последнюю отметку</button></div>
   <div id="giftList"></div></details>
   <details id="grim">
-    <summary>Гримуар · день 4, 09:30</summary>
-    <div class="sh"><b>Экономичный призыв — освоено</b><p class="d">Колдовство, Эксперт. Стоимость призыва существа × 0,75 (−25%), включая каждый из двух призывов. Сила существ не снижается. Не распространяется на стихийное усиление или прочие заклинания.</p></div>
-    <div class="sh"><b>Экономичное Разрушение — освоено</b><p class="d">−25% затрат на огонь, холод и молнии, без потери мощности.</p></div><div class="sh"><b>Усиленный призыв — освоено</b><p class="d">+25% силы, прочности и выносливости; без дополнительных затрат.</p></div><div class="sh"><b>Укрепление связи — освоено</b><p class="d">+50% сопротивления принудительному изгнанию; без дополнительных затрат.</p></div><div class="sh cp" data-copy="(практическая проверка техники «Концентрация стихии»)"><b>Концентрация стихии — теория</b><p class="d">После успешной практики: +25% мощности всех стихий без дополнительных затрат. Пока не действует.</p></div><p class="empty">Текущее состояние: здоровье 100%, магия значительно израсходована, источник недоступен до дня 4, 18:50. Активны ледяной и грозовой стражи. Золото: 300. Версия: день 4, 09:30.</p>
+    <summary>Гримуар · кампания III · 1 сентября</summary>
+    <p class="empty">Старт кампании III: 1 сентября, день 1. Здоровье 100%, магия 100/100, Источник доступен. Колдовство, Разрушение, Тень — Эксперт. Приобретённых техник, артефактов и постоянных стражей нет.</p>
     <div class="seg" id="schools" role="group" aria-label="Школа" style="margin-top:8px"></div>
     <div id="spells" style="margin-top:10px"></div>
     <p class="empty" style="margin-top:8px">Нажми на заклинание — скопируется. Свой уровень выбери вверху школы, он запомнится. Бледным — пока недоступно; запрещённые и недоступные заклинания не копируются. Заклинание Эксперта выжимает запас почти досуха.</p>
@@ -254,13 +253,13 @@ const GRIM={
     [["Растворение во тьме","невидим в тени, пока не бежит"],["Теневой клинок",""],["Шёпот теней","слышит разговор в соседней тени"]],
     [["Шаг сквозь тень","до 30 шагов, из тени в видимую тень"],["Теневые щупальца","держат, душат"],["Плащ тьмы","гасит свет вокруг"]],
     [["Теневые путы","тьма сковывает нескольких врагов"],["Теневой двойник","отвлекает и бьёт"],["Поглощение света","зал погружается во тьму"]],
-    [["Затмение","день становится ночью над округой"],["Теневой облик","бесплотен, сквозь стены"]]]},
+    [["Затмение","подавляет Свет и ослабляет магические конструкции; пока недоступно"],["Теневой облик","бесплотен, сквозь стены"]]]},
   "Свет":{gift:1,def:-1,note:"Редчайший дар. Слабеет во тьме, гасит Тень.",lv:[
     [["Свеча","огонёк в ладони"],["Тёплая ладонь","снимает боль"]],
     [["Луч света","ослепляет"],["Малый щит света",""]],
     [["Солнечное копьё","жжёт тьму и нежить"],["Исцеляющий свет",""],["Изгнание тени","развеивает теневые чары"]],
-    [["Ореол","аура, где Тень не действует"],["Великий щит света",""]],
-    [["Рассвет","свет над округой, Тень бессильна"],["Очищение","сжигает проклятия и тьму"]]]},
+    [["Ореол","аура, ослабляющая Тень"],["Великий щит света",""]],
+    [["Рассвет","сильное подавление Тени"],["Очищение","сжигает проклятия и тьму"]]]},
   "Разрушение":{def:3,note:"Огонь поджигает, холод замедляет, молния жжёт магию врага.",lv:[
     [["Пламя",""],["Мороз",""],["Искры",""]],
     [["Огненная стрела",""],["Ледяной шип",""],["Молния",""],["Руны огня, холода, молнии","ловушка"]],
@@ -279,12 +278,12 @@ const GRIM={
     [["Железная кожа",""],["Обнаружение жизни","видеть живых сквозь стены"],["Телекинез",""],["Подводное дыхание",""],["Превращение руды",""],["Пепельный панцирь","цель застывает в пепле"]],
     [["Эбонитовая кожа",""],["Обнаружение мёртвых",""],["Паралич",""],["Пепельная руна","ловушка"]],
     [["Драконья кожа","почти неуязвим недолго"],["Массовый паралич",""]]]},
-  "Колдовство":{def:3,note:"Законно. Поднимать мёртвых — некромантия, судит Инквизиция. Обычно одно призванное существо; у Элиаса врождённый дар — два сразу, каждое тянет запас. Освоен экономичный призыв: каждое призванное существо стоит 75% обычной стоимости.",lv:[
+  "Колдовство":{def:3,note:"Законно. Поднимать мёртвых — некромантия, судит Инквизиция. Обычно одно призванное существо; у Элиаса врождённый дар — два сразу, каждое тянет запас.",lv:[
     [["Призыв фамильяра","призрачный волк"],["Призванный меч",""],["Поднять зомби","слабый мертвец"+NECRO]],
     [["Огненный атронах",""],["Огненный фамильяр","взрывается при ударе"],["Призванный топор",""],["Связывание душ","душа в камень"],["Оживить труп",NECRO]],
-    [["Ледяной атронах","голем"],["Призванный лук","с колчаном"],["Искатель","даэдра-щупальце"],["Изгнание даэдра",""],["Восставший мертвец",NECRO]],
-    [["Грозовой атронах",""],["Призыв дреморы","кинрив или кинмарчер"],["Подчинение даэдра","чужой призыв станет твоим"],["Изгнание даэдра — сильное",""],["Ужасный зомби",NECRO]],
-    [["Огненный страж","освоен; бессрочный призыв без поддержания"],["Ледяной страж","освоен; бессрочный призыв без поддержания"],["Грозовой страж","освоен; бессрочный призыв без поддержания"],["Мёртвый раб","мертвец навсегда"+NECRO]]]},
+    [["Ледяной атронах","голем"],["Призванный лук","с колчаном"],["Искатель","призванное существо"],["Изгнание призванных существ",""],["Восставший мертвец",NECRO]],
+    [["Грозовой атронах",""],["Призыв дреморы","кинрив или кинмарчер"],["Подчинение призванного существа","чужой призыв станет твоим"],["Изгнание призванных существ — сильное",""],["Ужасный зомби",NECRO]],
+    [["Огненный страж","ещё не освоен; бессрочный призыв без поддержания"],["Ледяной страж","ещё не освоен; бессрочный призыв без поддержания"],["Грозовой страж","ещё не освоен; бессрочный призыв без поддержания"],["Мёртвый раб","мертвец навсегда"+NECRO]]]},
   "Иллюзия":{def:0,note:"Разум, страх, ярость, невидимость. Слабее против сильных духом.",lv:[
     [["Ясновидение","путь к цели"],["Отвага","союзник не бежит"],["Ярость","цель нападает на ближнего"]],
     [["Успокоение",""],["Страх","цель бежит"],["Приглушение","шаги не слышны"]],
@@ -300,8 +299,8 @@ const GRIM={
     [["Два свойства на вещь",""],["Чёрные камни","души людей"+NECRO]]]}
 };
 const allowed=new Set(["Колдовство","Разрушение","Тень"]);
-let myLv=Object.assign(Object.fromEntries(Object.keys(GRIM).map(k=>[k,allowed.has(k)?3:-1])),store.get("ecl2.lv",{}));
-Object.keys(GRIM).forEach(k=>{if(!allowed.has(k))myLv[k]=-1}); if(!store.get("ecl2.masterDay3",false)){myLv["Колдовство"]=4;myLv["Разрушение"]=3;myLv["Тень"]=3;store.set("ecl2.lv",myLv);store.set("ecl2.masterDay3",true);}
+let myLv=Object.assign(Object.fromEntries(Object.keys(GRIM).map(k=>[k,allowed.has(k)?3:-1])),store.get("ecl3.lv",{}));
+Object.keys(GRIM).forEach(k=>{if(!allowed.has(k))myLv[k]=-1});
 let school=store.get("ecl.school","Тень"); if(!GRIM[school]) school="Тень";
 function renderSchools(){
   const box=$("schools");box.innerHTML="";
@@ -311,7 +310,7 @@ function renderSpells(){
   const g=GRIM[school],box=$("spells"),my=myLv[school];
   const opts=[["-1",g.gift?"Дар не пробудился":"Не изучал"]].concat(LEVELS.map((l,i)=>[String(i),l]));
   box.innerHTML=(g.note?`<p class="note">${g.note}${allowed.has(school)?"":" Только справочник: Элиасу недоступно."}</p>`:"")+`<label class="mylv">Мой уровень: <select id="lvSel"${allowed.has(school)?"":" disabled"}>${opts.map(([v,t])=>`<option value="${v}"${String(my)===v?" selected":""}>${t}</option>`).join("")}</select></label>`;
-  $("lvSel").onchange=e=>{myLv[school]=+e.target.value;store.set("ecl2.lv",myLv);renderSpells();toast(school+": "+(myLv[school]<0?opts[0][1]:LEVELS[myLv[school]]))};
+  $("lvSel").onchange=e=>{myLv[school]=+e.target.value;store.set("ecl3.lv",myLv);renderSpells();toast(school+": "+(myLv[school]<0?opts[0][1]:LEVELS[myLv[school]]))};
   g.lv.forEach((list,i)=>{
     const sec=document.createElement("div");sec.className="lvl"+(i>my?" locked":"");
     const tag=i===my?"твой уровень":i>my?"недоступно":"";
@@ -336,11 +335,11 @@ const gifts=[
 ["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
 ["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
 for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
-let sourceUses=store.get("ecl2.sourceUses",[]);const savedGame=store.get("ecl2.game",{day:3,time:"09:50"}); if(!store.get("ecl2.economyDay2",false)){savedGame.day=2;savedGame.time="08:00";sourceUses=[];store.set("ecl2.sourceUses",sourceUses);store.set("ecl2.economyDay2",true);}if(!store.get("ecl2.sourceDay3",false)){savedGame.day=3;savedGame.time="09:50";sourceUses=[2340];store.set("ecl2.sourceUses",sourceUses);store.set("ecl2.sourceDay3",true);}if(!store.get("ecl2.sourceDay4",false)){savedGame.day=4;savedGame.time="09:30";sourceUses=[2340,4010];store.set("ecl2.sourceUses",sourceUses);store.set("ecl2.sourceDay4",true);}$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
+let sourceUses=store.get("ecl3.sourceUses",[]);const savedGame=store.get("ecl3.game",{day:1,time:"08:00"});$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
 function gameNow(){const d=Number($("gameDay").value),t=$("gameTime").value;if(!Number.isInteger(d)||d<1||!/^\d{2}:\d{2}$/.test(t))return null;const [h,m]=t.split(":").map(Number);return (d-1)*1440+h*60+m}
 function fmtGame(n){return "день "+(Math.floor(n/1440)+1)+", "+String(Math.floor(n%1440/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
-function sourceState(){const now=gameNow(),last=sourceUses.at(-1),ready=last===undefined?null:last+1440;const ok=now!==null&&(ready===null||now>=ready);$("useSource").disabled=!ok;$("undoSource").disabled=!sourceUses.length;$("sourceStatus").textContent=now===null?"Укажите игровое время":ok?"Доступен" : "Недоступен до "+fmtGame(ready);if(now!==null)store.set("ecl2.game",{day:Number($("gameDay").value),time:$("gameTime").value});return ok}
-$("gameDay").oninput=sourceState;$("gameTime").oninput=sourceState;$("useSource").onclick=()=>{if(!sourceState())return;sourceUses.push(gameNow());store.set("ecl2.sourceUses",sourceUses);sourceState();copyText("(Активировать источник: резерв восстановлен до 100%, "+fmtGame(gameNow())+")")};$("undoSource").onclick=()=>{sourceUses.pop();store.set("ecl2.sourceUses",sourceUses);sourceState()};sourceState();
+function sourceState(){const now=gameNow(),last=sourceUses.at(-1),ready=last===undefined?null:last+1440;const ok=now!==null&&(ready===null||now>=ready);$("useSource").disabled=!ok;$("undoSource").disabled=!sourceUses.length;$("sourceStatus").textContent=now===null?"Укажите игровое время":ok?"Доступен" : "Недоступен до "+fmtGame(ready);if(now!==null)store.set("ecl3.game",{day:Number($("gameDay").value),time:$("gameTime").value});return ok}
+$("gameDay").oninput=sourceState;$("gameTime").oninput=sourceState;$("useSource").onclick=()=>{if(!sourceState())return;sourceUses.push(gameNow());store.set("ecl3.sourceUses",sourceUses);sourceState();copyText("(Активировать источник: резерв восстановлен до 100%, "+fmtGame(gameNow())+")")};$("undoSource").onclick=()=>{sourceUses.pop();store.set("ecl3.sourceUses",sourceUses);sourceState()};sourceState();
 
 renderSchools();renderSpells();
 renderKinds();renderDice();renderLines();renderHist();
