@@ -100,7 +100,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
 </head><body>
 
 <main>
-  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн · 5 сентября, 16:00</p>
+  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн · 5 сентября, 19:14</p>
 
   <section>
     <p class="label">Что проверяем — можно несколько</p>
@@ -147,14 +147,14 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
 <div class="custom" style="margin-top:8px"><input id="minutes" type="number" min="1" max="1440" step="1" value="30" aria-label="Игровые минуты"><button class="chip" id="restMana">Отдых</button><button class="chip" id="waitMana">Поддержание</button></div>
 <p class="d" id="bindNote"></p><div class="chips"><button class="chip" id="bindOn">Привязка: 5</button><button class="chip" id="bindOff">Отключить</button><button class="chip" id="dismiss">Развеять свой призыв</button><button class="chip" id="element">Стихийное усиление: 15</button></div>
 <p class="d">Отдых +0,5/мин; привязка −1/мин. Только игровые минуты.</p></div>
-<details class="sh"><summary>Освоенные техники (12)</summary><div id="techList"></div><p class="d">Переключатели определяют формулу следующего заклинания.</p></details>
+<details class="sh"><summary>Освоенные техники (15)</summary><div id="techList"></div><p class="d">Переключатели определяют формулу следующего заклинания.</p></details>
 <p class="d" id="dailyNote"></p><button class="chip" id="resetSnapshot">Сверить с летописью</button>
 </details>
 <details id="gifts"><summary>Врождённые дары</summary>
   <div id="giftList"></div></details>
   <details open id="grim">
     <summary>Гримуар · кампания V · 4 сентября</summary>
-    <p class="empty">Колдовство, Разрушение, Тень — Эксперт. 9 техник колдовства и 3 разрушения освоены. Мастер недоступен. Теория Мастера колдовства завершена; ходатайство об аттестации на 6 сентября. Специализация огня: 12/20 минут, ещё не освоена.</p>
+    <p class="empty">Колдовство, Разрушение, Тень — Эксперт. 9 техник колдовства и 6 разрушения освоены. Мастер недоступен. Аттестация Мастера колдовства одобрена: 6 сентября, 09:00. Все три стихийные специализации освоены, осталось управление областью поражения.</p>
     <div class="seg" id="schools" role="group" aria-label="Школа" style="margin-top:8px"></div>
     <div id="spells" style="margin-top:10px"></div>
     <p class="empty" style="margin-top:8px">Нажми на заклинание — скопируется; при включённом автосписании резерв предварительно уменьшится. Бледным — недоступно. Уровни определяет летопись.</p>
@@ -345,11 +345,11 @@ const gifts=[
 ["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
 ["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
 for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
-const SNAP={version:"V-d5-1600-simple",day:5,time:"16:00",max:109,mana:109,binding:false,summons:0,lastDaily:4,dailyDay:5,train:true,med:false,credited:0};
+const SNAP={version:"V-d5-1914-simple",day:5,time:"19:14",max:109,mana:109,binding:false,summons:0,lastDaily:4,dailyDay:5,train:true,med:false,credited:0};
 const fresh=store.get("ecl5.snapshotVersion","")!==SNAP.version;
 let ledger=fresh?{...SNAP}:store.get("ecl5.ledger",{...SNAP});let previous=null;
 const TECH=[
-["ecoC","Экономичный призыв","−25% стоимости призыва"],["strongC","Усиленный призыв","+25% силы, прочности и выносливости"],["linkC","Усиленная связь","+50% сопротивления изгнанию"],["banish","Совершенное изгнание","+50% эффективности, −25% стоимости"],["stable","Пространственная стабилизация","+50% устойчивости к помехам"],["sense","Привязка сознания","5 при активации, 1/мин"],["fastC","Ускоренный призыв","−50% времени формирования, без доплаты"],["controlC","Принудительное подчинение","+50% эффективности подчинения, без доплаты"],["weaponC","Усиленное призванное оружие","+25% поражающей силы и прочности, без доплаты"],["ecoD","Экономичное разрушение","−25% стоимости"],["strongD","Усиленное разрушение","+25% мощности"],["penetrate","Проникающее разрушение","игнорирует 25% величины сопротивления, не иммунитет/поглощение"]];
+["ecoC","Экономичный призыв","−25% стоимости призыва"],["strongC","Усиленный призыв","+25% силы, прочности и выносливости"],["linkC","Усиленная связь","+50% сопротивления изгнанию"],["banish","Совершенное изгнание","+50% эффективности, −25% стоимости"],["stable","Пространственная стабилизация","+50% устойчивости к помехам"],["sense","Привязка сознания","5 при активации, 1/мин"],["fastC","Ускоренный призыв","−50% времени формирования, без доплаты"],["controlC","Принудительное подчинение","+50% эффективности подчинения, без доплаты"],["weaponC","Усиленное призванное оружие","+25% поражающей силы и прочности, без доплаты"],["ecoD","Экономичное разрушение","−25% стоимости"],["strongD","Усиленное разрушение","+25% мощности"],["penetrate","Проникающее разрушение","игнорирует 25% величины сопротивления, не иммунитет/поглощение"],["fireD","Специализация: Огонь","+25% мощности огненных заклинаний"],["frostD","Специализация: Холод","+25% мощности ледяных заклинаний"],["shockD","Специализация: Молнии","+25% мощности молний"]];
 let tech=Object.assign(Object.fromEntries(TECH.map(t=>[t[0],true])),store.get("ecl5.tech",{}));
 if(fresh){store.set("ecl5.snapshotVersion",SNAP.version);store.set("ecl5.ledger",ledger)}
 function round(n){return Math.round(n*1000000)/1000000}
@@ -358,7 +358,7 @@ function spellCost(s,n,i){let c=[5,10,25,75,100][i];if(s==="Разрушение
 function remember(){previous={...ledger}}
 function saveLedger(){ledger.mana=round(Math.max(0,Math.min(ledger.max,ledger.mana)));store.set("ecl5.ledger",ledger);renderLedger()}
 function spend(c){if(ledger.mana<c){toast("Недостаточно маны");return false}ledger.mana=round(ledger.mana-c);return true}
-function spellClick(el){const s=el.dataset.school,n=el.dataset.name,i=+el.dataset.level,c=spellCost(s,n,i);if($("autoSpend").checked){if(s==="Колдовство"&&isSummon(n)&&ledger.summons>=2){toast("Оба слота призыва заняты");return}if(ledger.mana<c){toast("Недостаточно маны");return}remember();spend(c);if(s==="Колдовство"&&isSummon(n))ledger.summons++;saveLedger()}const applicable=s==="Разрушение"?["ecoD","strongD","penetrate"]:s==="Колдовство"&&isSummon(n)?["ecoC","strongC","linkC","stable","fastC"]:s==="Колдовство"&&n.startsWith("Изгнание призванных")?["banish"]:s==="Колдовство"&&n.startsWith("Подчинение призванного")?["controlC"]:s==="Колдовство"&&n.startsWith("Призванный")?["weaponC"]:[];const names=TECH.filter(t=>applicable.includes(t[0])&&tech[t[0]]).map(t=>t[1]);copyText(el.dataset.copy+(names.length?" — техники: "+names.join(", "):""))}
+function spellClick(el){const s=el.dataset.school,n=el.dataset.name,i=+el.dataset.level,c=spellCost(s,n,i);if($("autoSpend").checked){if(s==="Колдовство"&&isSummon(n)&&ledger.summons>=2){toast("Оба слота призыва заняты");return}if(ledger.mana<c){toast("Недостаточно маны");return}remember();spend(c);if(s==="Колдовство"&&isSummon(n))ledger.summons++;saveLedger()}const applicable=s==="Разрушение"?["ecoD","strongD","penetrate",...(/огн|плам|испепел/i.test(n)?["fireD"]:[]),...(/лед|лёд|мороз|холод|метель/i.test(n)?["frostD"]:[]),...(/молни|искр|гром|гроз/i.test(n)?["shockD"]:[])]:s==="Колдовство"&&isSummon(n)?["ecoC","strongC","linkC","stable","fastC"]:s==="Колдовство"&&n.startsWith("Изгнание призванных")?["banish"]:s==="Колдовство"&&n.startsWith("Подчинение призванного")?["controlC"]:s==="Колдовство"&&n.startsWith("Призванный")?["weaponC"]:[];const names=TECH.filter(t=>applicable.includes(t[0])&&tech[t[0]]).map(t=>t[1]);copyText(el.dataset.copy+(names.length?" — техники: "+names.join(", "):""))}
 function renderLedger(){$("manaLabel").textContent=ledger.mana+" / "+ledger.max+" маны";$("quickMana").textContent="Мана: "+ledger.mana+" / "+ledger.max+" · Призывы: "+ledger.summons+"/2";$("manaBar").max=ledger.max;$("manaBar").value=ledger.mana;$("manaEdit").value=ledger.mana;$("manaNote").textContent="Здоровье 100% на момент сохранения · Призывы: "+ledger.summons+"/2 · Снимок: "+SNAP.day+" день "+SNAP.time;$("bindNote").textContent=ledger.binding?"Привязка активна: −1/мин":"Привязка отключена";$("bindOn").disabled=ledger.binding||!ledger.summons||!tech.sense;$("bindOff").disabled=!ledger.binding;$("dismiss").disabled=!ledger.summons;$("element").disabled=!ledger.summons;$("undoMana").disabled=!previous;$("dailyNote").textContent="Тренировка и медитация: учитывает рассказчик. Последний полный цикл — день "+SNAP.lastDaily+"."}
 function initLedger(){const list=$("techList");for(const [key,name,desc] of TECH){const lab=document.createElement("label");lab.style.display="block";const c=document.createElement("input");c.type="checkbox";c.checked=!!tech[key];c.onchange=()=>{tech[key]=c.checked;store.set("ecl5.tech",tech);renderSpells();renderLedger()};lab.append(c,document.createTextNode(" "+name+" · "+desc));list.append(lab)}$("autoSpend").checked=store.get("ecl5.autoSpend",true);$("autoSpend").onchange=()=>store.set("ecl5.autoSpend",$("autoSpend").checked);
 $("manaSet").onclick=()=>{const n=Number($("manaEdit").value);if(!Number.isFinite(n)||n<0||n>ledger.max)return toast("Некорректный резерв");remember();ledger.mana=n;saveLedger()};
