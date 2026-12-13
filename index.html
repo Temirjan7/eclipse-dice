@@ -100,7 +100,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
 </head><body>
 
 <main>
-  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн · 5 сентября, 13:10</p>
+  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн · 5 сентября, 16:00</p>
 
   <section>
     <p class="label">Что проверяем — можно несколько</p>
@@ -154,7 +154,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
   <div id="giftList"></div></details>
   <details open id="grim">
     <summary>Гримуар · кампания V · 4 сентября</summary>
-    <p class="empty">Колдовство, Разрушение, Тень — Эксперт. 9 техник колдовства и 3 разрушения освоены. Мастер недоступен. Теория Мастера колдовства завершена; предстоит практическая проверка.</p>
+    <p class="empty">Колдовство, Разрушение, Тень — Эксперт. 9 техник колдовства и 3 разрушения освоены. Мастер недоступен. Теория Мастера колдовства завершена; ходатайство об аттестации на 6 сентября. Специализация огня: 12/20 минут, ещё не освоена.</p>
     <div class="seg" id="schools" role="group" aria-label="Школа" style="margin-top:8px"></div>
     <div id="spells" style="margin-top:10px"></div>
     <p class="empty" style="margin-top:8px">Нажми на заклинание — скопируется; при включённом автосписании резерв предварительно уменьшится. Бледным — недоступно. Уровни определяет летопись.</p>
@@ -345,7 +345,7 @@ const gifts=[
 ["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
 ["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
 for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
-const SNAP={version:"V-d5-1310-simple",day:5,time:"13:10",max:109,mana:109,binding:false,summons:0,lastDaily:4,dailyDay:5,train:true,med:false,credited:0};
+const SNAP={version:"V-d5-1600-simple",day:5,time:"16:00",max:109,mana:109,binding:false,summons:0,lastDaily:4,dailyDay:5,train:true,med:false,credited:0};
 const fresh=store.get("ecl5.snapshotVersion","")!==SNAP.version;
 let ledger=fresh?{...SNAP}:store.get("ecl5.ledger",{...SNAP});let previous=null;
 const TECH=[
