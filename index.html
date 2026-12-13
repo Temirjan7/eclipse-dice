@@ -100,7 +100,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
 </head><body>
 
 <main>
-  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн · 9 сентября, 17:00</p>
+  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн · 9 сентября, 18:42</p>
 
   <section>
     <p class="label">Что проверяем — можно несколько</p>
@@ -154,7 +154,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
   <div id="giftList"></div></details>
   <details open id="grim">
     <summary>Гримуар · кампания V · 9 сентября</summary>
-    <p class="empty">Колдовство — Мастер (6 сентября), Разрушение — Мастер (9 сентября), Тень — Эксперт. Освоено 15 техник колдовства (включая гибридный и постоянный гибридный призыв), 7 разрушения, 3 Тени. Постоянный гибридный страж огня и холода освоен. Огненный шторм: теория 60/60 мин, практическое испытание предстоит. Тень: теория Мастера 120/120 мин, предстоит практический прорыв.</p>
+    <p class="empty">Колдовство — Мастер (6 сентября), Разрушение — Мастер (9 сентября), Тень — Эксперт. Освоено 15 техник колдовства (включая гибридный и постоянный гибридный призыв), 7 разрушения, 3 Тени. Постоянный гибридный страж огня и холода освоен. Огненный шторм: теория 60/60 мин, практическое испытание предстоит. Тень: теория Мастера 120/120 мин, практический прорыв разрешён на 10 сентября, 09:00.</p>
     <div class="seg" id="schools" role="group" aria-label="Школа" style="margin-top:8px"></div>
     <div id="spells" style="margin-top:10px"></div>
     <p class="empty" style="margin-top:8px">Нажми на заклинание — скопируется; при включённом автосписании резерв предварительно уменьшится. Бледным — недоступно. Уровни определяет летопись.</p>
@@ -345,7 +345,7 @@ const gifts=[
 ["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
 ["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
 for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
-const SNAP={version:"V-d9-1700-master",day:9,time:"17:00",max:121,mana:46,binding:false,summons:1,lastDaily:8,dailyDay:9,train:true,med:false,credited:0};
+const SNAP={version:"V-d9-1842-shadow-permit",day:9,time:"18:42",max:121,mana:46,binding:false,summons:1,lastDaily:8,dailyDay:9,train:true,med:false,credited:0};
 const fresh=store.get("ecl5.snapshotVersion","")!==SNAP.version;
 let ledger=fresh?{...SNAP}:store.get("ecl5.ledger",{...SNAP});let previous=null;
 const TECH=[
