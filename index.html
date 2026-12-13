@@ -100,7 +100,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
 </head><body>
 
 <main>
-  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн · 4 сентября, 15:59</p>
+  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн · 5 сентября, 10:00</p>
 
   <section>
     <p class="label">Что проверяем — можно несколько</p>
@@ -120,6 +120,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
     </div>
   </section>
 
+  <p class="empty" id="quickMana" aria-live="polite"></p>
   <div class="dice" id="dice"></div>
   <button class="rollbtn" id="roll" type="button">Бросить</button>
 
@@ -137,26 +138,23 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
     <p class="empty" style="margin-top:8px">Преимущество — два кубика, берётся лучший. Помеха — берётся худший.</p>
   </details>
 
-  <details open id="manaPanel"><summary>Резерв и тренировки · игровое состояние</summary>
+  <details id="manaPanel"><summary>Мана и техники</summary>
 <div class="sh"><h2 id="manaLabel" style="margin:0"></h2><progress id="manaBar" style="width:100%"></progress><p class="d" id="manaNote"></p>
 <div class="custom"><input id="manaEdit" type="number" min="0" step="0.25" aria-label="Текущая мана"><button class="chip" id="manaSet">Установить</button></div>
-<label><input type="checkbox" id="autoSpend"> При нажатии на заклинание копировать и списывать ману (предварительно)</label>
-<p class="d">Копирование не подтверждает результат броска. При отмене/изменении действия откорректируйте резерв. Летопись имеет приоритет.</p>
-<button class="btn" id="undoMana">Отменить последнее изменение резерва</button>
+<label><input type="checkbox" id="autoSpend"> Списывать ману при копировании</label>
+<p class="d">Списание предварительное. Летопись имеет приоритет.</p>
+<button class="btn" id="undoMana">Отменить списание</button>
 <div class="custom" style="margin-top:8px"><input id="minutes" type="number" min="1" max="1440" step="1" value="30" aria-label="Игровые минуты"><button class="chip" id="restMana">Отдых</button><button class="chip" id="waitMana">Поддержание</button></div>
 <p class="d" id="bindNote"></p><div class="chips"><button class="chip" id="bindOn">Привязка: 5</button><button class="chip" id="bindOff">Отключить</button><button class="chip" id="dismiss">Развеять свой призыв</button><button class="chip" id="element">Стихийное усиление: 15</button></div>
-<p class="d">Отдых +0,5/мин; активная привязка −1/мин, при нехватке энергии прекращается. Время здесь вводится вручную; реальные часы не учитываются.</p></div>
-<div class="sh"><b>Освоенные техники (12)</b><div id="techList"></div><p class="d">Переключатели определяют формулу следующего заклинания. Применение Тени — только на разрешённых территориях.</p></div>
-<div class="sh"><b>Ежедневный цикл</b><p class="d" id="dailyNote"></p><label><input type="checkbox" id="trainDone"> Тренировка 30 мин / зачтённая практика</label><br><label><input type="checkbox" id="medDone"> Медитация 30 мин</label><button class="btn" id="finishDaily">Зачесть отмеченные части цикла</button><p class="d">Один цикл за игровой день; начислять только после подтверждения рассказчиком. Отметки сами не тратят ману и не заменяют отдых. Рост максимума не восполняет текущую ману.</p><button class="chip" id="resetSnapshot">Сверить с последним сохранением рассказчика</button></div>
+<p class="d">Отдых +0,5/мин; привязка −1/мин. Только игровые минуты.</p></div>
+<details class="sh"><summary>Освоенные техники (12)</summary><div id="techList"></div><p class="d">Переключатели определяют формулу следующего заклинания.</p></details>
+<p class="d" id="dailyNote"></p><button class="chip" id="resetSnapshot">Сверить с летописью</button>
 </details>
-<details open id="gifts"><summary>Дары Элиаса · кампания V</summary><p class="d">Сохранение: день 4, 15:59, резерв 57,5/106, здоровье 100%, Источник доступен. 12 техник освоены.</p>
-  <div class="sh" style="margin-top:10px"><b>Магический источник</b><p class="d">При истощении — резерв 100% по указанию игрока. На момент сохранения Источник доступен, не использован. Один раз за 24 игровых часа. Укажите текущее игровое время, не реальное.</p>
-  <div class="custom"><label>День <input id="gameDay" type="number" min="1" value="1" style="width:75px"></label><label>Время <input id="gameTime" type="time" value="08:00"></label></div>
-  <p id="sourceStatus" role="status"></p><button class="btn" id="useSource">Активировать источник</button><button class="chip" id="undoSource" style="margin-top:6px">Отменить последнюю отметку</button></div>
+<details id="gifts"><summary>Врождённые дары</summary>
   <div id="giftList"></div></details>
-  <details id="grim">
+  <details open id="grim">
     <summary>Гримуар · кампания V · 4 сентября</summary>
-    <p class="empty">Колдовство, Разрушение, Тень — Эксперт. 9 техник колдовства и 3 разрушения освоены. Мастер недоступен. Многослойные контуры: 26/60 минут; автономная циркуляция и практический прорыв не начаты.</p>
+    <p class="empty">Колдовство, Разрушение, Тень — Эксперт. 9 техник колдовства и 3 разрушения освоены. Мастер недоступен. Теория Мастера колдовства завершена; предстоит практическая проверка.</p>
     <div class="seg" id="schools" role="group" aria-label="Школа" style="margin-top:8px"></div>
     <div id="spells" style="margin-top:10px"></div>
     <p class="empty" style="margin-top:8px">Нажми на заклинание — скопируется; при включённом автосписании резерв предварительно уменьшится. Бледным — недоступно. Уровни определяет летопись.</p>
@@ -347,41 +345,32 @@ const gifts=[
 ["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
 ["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
 for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
-const SNAP={version:"V-d4-1559",day:4,time:"15:59",max:106,mana:57.5,binding:false,summons:0,sourceUses:[],lastDaily:3,dailyDay:4,train:true,med:false,credited:0};
+const SNAP={version:"V-d5-1000-simple",day:5,time:"10:00",max:109,mana:109,binding:false,summons:0,lastDaily:4,dailyDay:5,train:false,med:false,credited:0};
 const fresh=store.get("ecl5.snapshotVersion","")!==SNAP.version;
 let ledger=fresh?{...SNAP}:store.get("ecl5.ledger",{...SNAP});let previous=null;
 const TECH=[
 ["ecoC","Экономичный призыв","−25% стоимости призыва"],["strongC","Усиленный призыв","+25% силы, прочности и выносливости"],["linkC","Усиленная связь","+50% сопротивления изгнанию"],["banish","Совершенное изгнание","+50% эффективности, −25% стоимости"],["stable","Пространственная стабилизация","+50% устойчивости к помехам"],["sense","Привязка сознания","5 при активации, 1/мин"],["fastC","Ускоренный призыв","−50% времени формирования, без доплаты"],["controlC","Принудительное подчинение","+50% эффективности подчинения, без доплаты"],["weaponC","Усиленное призванное оружие","+25% поражающей силы и прочности, без доплаты"],["ecoD","Экономичное разрушение","−25% стоимости"],["strongD","Усиленное разрушение","+25% мощности"],["penetrate","Проникающее разрушение","игнорирует 25% величины сопротивления, не иммунитет/поглощение"]];
 let tech=Object.assign(Object.fromEntries(TECH.map(t=>[t[0],true])),store.get("ecl5.tech",{}));
-let sourceUses=fresh?[...SNAP.sourceUses]:store.get("ecl5.sourceUses",[]);
-const savedGame=fresh?SNAP:store.get("ecl5.game",SNAP);
-if(fresh){store.set("ecl5.snapshotVersion",SNAP.version);store.set("ecl5.ledger",ledger);store.set("ecl5.sourceUses",sourceUses)}
+if(fresh){store.set("ecl5.snapshotVersion",SNAP.version);store.set("ecl5.ledger",ledger)}
 function round(n){return Math.round(n*1000000)/1000000}
 function isSummon(n){return /атронах|^Призыв фамильяра|^Огненный фамильяр|^Искатель|^Призыв дреморы|страж$/.test(n)}
 function spellCost(s,n,i){let c=[5,10,25,75,100][i];if(s==="Разрушение"&&tech.ecoD)c*=.75;if(s==="Колдовство"&&((isSummon(n)&&tech.ecoC)||(n.startsWith("Изгнание призванных")&&tech.banish)))c*=.75;return c}
-function remember(){previous={ledger:{...ledger},sourceUses:[...sourceUses]}}
-function saveLedger(){ledger.mana=round(Math.max(0,Math.min(ledger.max,ledger.mana)));store.set("ecl5.ledger",ledger);renderLedger();sourceState()}
+function remember(){previous={...ledger}}
+function saveLedger(){ledger.mana=round(Math.max(0,Math.min(ledger.max,ledger.mana)));store.set("ecl5.ledger",ledger);renderLedger()}
 function spend(c){if(ledger.mana<c){toast("Недостаточно маны");return false}ledger.mana=round(ledger.mana-c);return true}
 function spellClick(el){const s=el.dataset.school,n=el.dataset.name,i=+el.dataset.level,c=spellCost(s,n,i);if($("autoSpend").checked){if(s==="Колдовство"&&isSummon(n)&&ledger.summons>=2){toast("Оба слота призыва заняты");return}if(ledger.mana<c){toast("Недостаточно маны");return}remember();spend(c);if(s==="Колдовство"&&isSummon(n))ledger.summons++;saveLedger()}const applicable=s==="Разрушение"?["ecoD","strongD","penetrate"]:s==="Колдовство"&&isSummon(n)?["ecoC","strongC","linkC","stable","fastC"]:s==="Колдовство"&&n.startsWith("Изгнание призванных")?["banish"]:s==="Колдовство"&&n.startsWith("Подчинение призванного")?["controlC"]:s==="Колдовство"&&n.startsWith("Призванный")?["weaponC"]:[];const names=TECH.filter(t=>applicable.includes(t[0])&&tech[t[0]]).map(t=>t[1]);copyText(el.dataset.copy+(names.length?" — техники: "+names.join(", "):""))}
-function daySync(){const day=Number($("gameDay").value);if(Number.isInteger(day)&&day>ledger.dailyDay){ledger.dailyDay=day;ledger.train=false;ledger.med=false;ledger.credited=0;delete ledger.dailyBase;store.set("ecl5.ledger",ledger)}}
-function renderLedger(){daySync();$("manaLabel").textContent=ledger.mana+" / "+ledger.max+" маны";$("manaBar").max=ledger.max;$("manaBar").value=ledger.mana;$("manaEdit").value=ledger.mana;$("manaNote").textContent="Здоровье 100% на момент сохранения · Призывы: "+ledger.summons+"/2 · Снимок: "+SNAP.day+" день "+SNAP.time;$("bindNote").textContent=ledger.binding?"Привязка активна: −1/мин":"Привязка отключена";$("bindOn").disabled=ledger.binding||!ledger.summons||!tech.sense;$("bindOff").disabled=!ledger.binding;$("dismiss").disabled=!ledger.summons;$("element").disabled=!ledger.summons;$("undoMana").disabled=!previous;$("trainDone").checked=ledger.train;$("medDone").checked=ledger.med;$("dailyNote").textContent="День "+ledger.dailyDay+" · Последний полный цикл: "+ledger.lastDaily+" · Зачтено частей: "+ledger.credited+"/2";$("finishDaily").disabled=ledger.credited>=2||Number($("gameDay").value)!==ledger.dailyDay}
+function renderLedger(){$("manaLabel").textContent=ledger.mana+" / "+ledger.max+" маны";$("quickMana").textContent="Мана: "+ledger.mana+" / "+ledger.max+" · Призывы: "+ledger.summons+"/2";$("manaBar").max=ledger.max;$("manaBar").value=ledger.mana;$("manaEdit").value=ledger.mana;$("manaNote").textContent="Здоровье 100% на момент сохранения · Призывы: "+ledger.summons+"/2 · Снимок: "+SNAP.day+" день "+SNAP.time;$("bindNote").textContent=ledger.binding?"Привязка активна: −1/мин":"Привязка отключена";$("bindOn").disabled=ledger.binding||!ledger.summons||!tech.sense;$("bindOff").disabled=!ledger.binding;$("dismiss").disabled=!ledger.summons;$("element").disabled=!ledger.summons;$("undoMana").disabled=!previous;$("dailyNote").textContent="Тренировка и медитация: учитывает рассказчик. Последний полный цикл — день "+SNAP.lastDaily+"."}
 function initLedger(){const list=$("techList");for(const [key,name,desc] of TECH){const lab=document.createElement("label");lab.style.display="block";const c=document.createElement("input");c.type="checkbox";c.checked=!!tech[key];c.onchange=()=>{tech[key]=c.checked;store.set("ecl5.tech",tech);renderSpells();renderLedger()};lab.append(c,document.createTextNode(" "+name+" · "+desc));list.append(lab)}$("autoSpend").checked=store.get("ecl5.autoSpend",true);$("autoSpend").onchange=()=>store.set("ecl5.autoSpend",$("autoSpend").checked);
 $("manaSet").onclick=()=>{const n=Number($("manaEdit").value);if(!Number.isFinite(n)||n<0||n>ledger.max)return toast("Некорректный резерв");remember();ledger.mana=n;saveLedger()};
-$("undoMana").onclick=()=>{if(!previous)return;ledger=previous.ledger;sourceUses=previous.sourceUses;previous=null;store.set("ecl5.sourceUses",sourceUses);saveLedger()};
+$("undoMana").onclick=()=>{if(!previous)return;ledger=previous;previous=null;saveLedger()};
 function advance(rest){const m=Number($("minutes").value);if(!Number.isInteger(m)||m<1||m>1440)return toast("Укажите игровые минуты");remember();if(ledger.binding){let active=Math.min(m,Math.floor(ledger.mana/(rest?.5:1)));ledger.mana-=active*(rest?.5:1);if(active<m||ledger.mana<=0){ledger.binding=false;if(rest)ledger.mana+=.5*(m-active)}}else if(rest)ledger.mana+=.5*m;saveLedger()}
 $("restMana").onclick=()=>advance(true);$("waitMana").onclick=()=>advance(false);
 $("bindOn").onclick=()=>{if(!ledger.summons||ledger.binding||!tech.sense)return;if(ledger.mana<5)return toast("Недостаточно маны");remember();spend(5);ledger.binding=true;saveLedger();copyText("(Активировать привязку сознания)")};
 $("bindOff").onclick=()=>{remember();ledger.binding=false;saveLedger();copyText("(Отключить привязку сознания)")};
 $("dismiss").onclick=()=>{if(!ledger.summons)return;remember();ledger.summons--;if(ledger.binding)ledger.binding=false;saveLedger();copyText("(Изгнание собственного призыва)")};
 $("element").onclick=()=>{if(ledger.mana<15)return toast("Недостаточно маны");remember();spend(15);saveLedger();copyText("(Стихийное усиление призыва)")};
-$("trainDone").onchange=()=>{ledger.train=$("trainDone").checked;store.set("ecl5.ledger",ledger)};$("medDone").onchange=()=>{ledger.med=$("medDone").checked;store.set("ecl5.ledger",ledger)};
-$("finishDaily").onclick=()=>{daySync();if(Number($("gameDay").value)!==ledger.dailyDay)return;const count=Number(ledger.train)+Number(ledger.med);if(count<=ledger.credited)return toast("Новых частей нет");remember();const base=ledger.dailyBase??ledger.max;ledger.dailyBase=base;const gain=base<200?3:base<500?1.5:base<1000?.75:base<2000?.3:.1;ledger.max=round(ledger.max+gain*(count-ledger.credited)/2);ledger.credited=count;if(count===2)ledger.lastDaily=ledger.dailyDay;saveLedger()};
-$("resetSnapshot").onclick=()=>{if(!confirm("Вернуть игровой резерв и время к сохранению рассказчика? История бросков и настройки сохранятся."))return;ledger={...SNAP};sourceUses=[...SNAP.sourceUses];previous=null;$("gameDay").value=SNAP.day;$("gameTime").value=SNAP.time;store.set("ecl5.sourceUses",sourceUses);saveLedger()};renderLedger()}
-$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
-function gameNow(){const d=Number($("gameDay").value),t=$("gameTime").value;if(!Number.isInteger(d)||d<1||!/^\d{2}:\d{2}$/.test(t))return null;const [h,m]=t.split(":").map(Number);return (d-1)*1440+h*60+m}
-function fmtGame(n){return "день "+(Math.floor(n/1440)+1)+", "+String(Math.floor(n%1440/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
-function sourceState(){const now=gameNow(),last=sourceUses.at(-1),ready=last===undefined?null:last+1440;const ok=now!==null&&(ready===null||now>=ready);$("useSource").disabled=!ok||ledger.mana!==0;$("undoSource").disabled=!sourceUses.length;$("sourceStatus").textContent=now===null?"Укажите игровое время":ok?(ledger.mana===0?"Доступен — резерв пуст":"Доступен при нулевом резерве") : "Недоступен до "+fmtGame(ready);if(now!==null)store.set("ecl5.game",{day:Number($("gameDay").value),time:$("gameTime").value});return ok}
-$("gameDay").oninput=()=>{sourceState();renderLedger()};$("gameTime").oninput=sourceState;$("useSource").onclick=()=>{if(!sourceState()||ledger.mana!==0)return;remember();sourceUses.push(gameNow());store.set("ecl5.sourceUses",sourceUses);ledger.mana=ledger.max;saveLedger();copyText("(Активировать источник)")};$("undoSource").onclick=()=>{if(previous&&previous.sourceUses.length<sourceUses.length){$("undoMana").click()}else toast("Для исправления старой отметки сверить сохранение")};sourceState();initLedger();
+$("resetSnapshot").onclick=()=>{if(!confirm("Вернуть резерв к сохранению рассказчика? История бросков сохраняется."))return;ledger={...SNAP};previous=null;saveLedger()};renderLedger()}
+initLedger();
 
 renderSchools();renderSpells();
 renderKinds();renderDice();renderLines();renderHist();
