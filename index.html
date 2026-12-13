@@ -100,7 +100,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
 </head><body>
 
 <main>
-  <h1>Кубик Эклипса</h1><p class="label">Кампания IV · Элиас Морн</p>
+  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн</p>
 
   <section>
     <p class="label">Что проверяем — можно несколько</p>
@@ -137,14 +137,14 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
     <p class="empty" style="margin-top:8px">Преимущество — два кубика, берётся лучший. Помеха — берётся худший.</p>
   </details>
 
-  <details open id="gifts"><summary>Дары Элиаса · кампания IV</summary><p class="d">Старт: резерв 100/100, здоровье 100%, Источник доступен. Дополнительные техники и артефакты не освоены и не получены.</p>
-  <div class="sh" style="margin-top:10px"><b>Магический источник</b><p class="d">При истощении — резерв 100% по указанию игрока. Кампания IV, день 1, 08:00: резерв 100/100, Источник доступен. Один раз за 24 игровых часа. Укажите текущее игровое время, не реальное.</p>
+  <details open id="gifts"><summary>Дары Элиаса · кампания V</summary><p class="d">Старт: резерв 100/100, здоровье 100%, Источник доступен. Дополнительные техники и артефакты не освоены и не получены.</p>
+  <div class="sh" style="margin-top:10px"><b>Магический источник</b><p class="d">При истощении — резерв 100% по указанию игрока. Кампания V, день 1, 08:00: резерв 100/100, Источник доступен. Один раз за 24 игровых часа. Укажите текущее игровое время, не реальное.</p>
   <div class="custom"><label>День <input id="gameDay" type="number" min="1" value="1" style="width:75px"></label><label>Время <input id="gameTime" type="time" value="08:00"></label></div>
   <p id="sourceStatus" role="status"></p><button class="btn" id="useSource">Активировать источник</button><button class="chip" id="undoSource" style="margin-top:6px">Отменить последнюю отметку</button></div>
   <div id="giftList"></div></details>
   <details id="grim">
-    <summary>Гримуар · кампания IV · 1 сентября</summary>
-    <p class="empty">Старт кампании IV: 1 сентября, день 1. Здоровье 100%, магия 100/100, Источник доступен. Колдовство, Разрушение, Тень — Эксперт. Приобретённых техник, артефактов и постоянных стражей нет.</p>
+    <summary>Гримуар · кампания V · 1 сентября</summary>
+    <p class="empty">Старт кампании V: 1 сентября, день 1. Здоровье 100%, магия 100/100, Источник доступен. Колдовство, Разрушение, Тень — Эксперт. Приобретённых техник, артефактов и постоянных стражей нет.</p>
     <div class="seg" id="schools" role="group" aria-label="Школа" style="margin-top:8px"></div>
     <div id="spells" style="margin-top:10px"></div>
     <p class="empty" style="margin-top:8px">Нажми на заклинание — скопируется. Свой уровень выбери вверху школы, он запомнится. Бледным — пока недоступно; запрещённые и недоступные заклинания не копируются. Заклинание Эксперта выжимает запас почти досуха.</p>
@@ -170,7 +170,7 @@ let kinds=BASE.concat(store.get("ecl.custom",[]).filter(n=>!BASE.some(k=>k[0]===
 let selected=new Set(store.get("ecl.sel",["скрытность"]));
 let mode="norm";
 let results=[];
-let history=store.get("ecl4.hist",[]);
+let history=store.get("ecl5.hist",[]);
 
 const $=id=>document.getElementById(id);
 function band(n){return n<=5?"fail":n<=10?"part":n<=15?"cost":"win"}
@@ -228,7 +228,7 @@ function roll(only){
     results=results.filter(r=>r.kind!==kind);results.push({kind,value,pair,m:mode});
     history.unshift({kind,value,t});
   });
-  history=history.slice(0,15);store.set("ecl4.hist",history);
+  history=history.slice(0,15);store.set("ecl5.hist",history);
   try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
   renderDice(list);renderLines();renderHist();
 }
@@ -299,7 +299,7 @@ const GRIM={
     [["Два свойства на вещь",""],["Чёрные камни","души людей"+NECRO]]]}
 };
 const allowed=new Set(["Колдовство","Разрушение","Тень"]);
-let myLv=Object.assign(Object.fromEntries(Object.keys(GRIM).map(k=>[k,allowed.has(k)?3:-1])),store.get("ecl4.lv",{}));
+let myLv=Object.assign(Object.fromEntries(Object.keys(GRIM).map(k=>[k,allowed.has(k)?3:-1])),store.get("ecl5.lv",{}));
 Object.keys(GRIM).forEach(k=>{if(!allowed.has(k))myLv[k]=-1});
 let school=store.get("ecl.school","Тень"); if(!GRIM[school]) school="Тень";
 function renderSchools(){
@@ -310,7 +310,7 @@ function renderSpells(){
   const g=GRIM[school],box=$("spells"),my=myLv[school];
   const opts=[["-1",g.gift?"Дар не пробудился":"Не изучал"]].concat(LEVELS.map((l,i)=>[String(i),l]));
   box.innerHTML=(g.note?`<p class="note">${g.note}${allowed.has(school)?"":" Только справочник: Элиасу недоступно."}</p>`:"")+`<label class="mylv">Мой уровень: <select id="lvSel"${allowed.has(school)?"":" disabled"}>${opts.map(([v,t])=>`<option value="${v}"${String(my)===v?" selected":""}>${t}</option>`).join("")}</select></label>`;
-  $("lvSel").onchange=e=>{myLv[school]=+e.target.value;store.set("ecl4.lv",myLv);renderSpells();toast(school+": "+(myLv[school]<0?opts[0][1]:LEVELS[myLv[school]]))};
+  $("lvSel").onchange=e=>{myLv[school]=+e.target.value;store.set("ecl5.lv",myLv);renderSpells();toast(school+": "+(myLv[school]<0?opts[0][1]:LEVELS[myLv[school]]))};
   g.lv.forEach((list,i)=>{
     const sec=document.createElement("div");sec.className="lvl"+(i>my?" locked":"");
     const tag=i===my?"твой уровень":i>my?"недоступно":"";
@@ -335,11 +335,11 @@ const gifts=[
 ["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
 ["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
 for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
-let sourceUses=store.get("ecl4.sourceUses",[]);const savedGame=store.get("ecl4.game",{day:1,time:"08:00"});$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
+let sourceUses=store.get("ecl5.sourceUses",[]);const savedGame=store.get("ecl5.game",{day:1,time:"08:00"});$("gameDay").value=savedGame.day;$("gameTime").value=savedGame.time;
 function gameNow(){const d=Number($("gameDay").value),t=$("gameTime").value;if(!Number.isInteger(d)||d<1||!/^\d{2}:\d{2}$/.test(t))return null;const [h,m]=t.split(":").map(Number);return (d-1)*1440+h*60+m}
 function fmtGame(n){return "день "+(Math.floor(n/1440)+1)+", "+String(Math.floor(n%1440/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
-function sourceState(){const now=gameNow(),last=sourceUses.at(-1),ready=last===undefined?null:last+1440;const ok=now!==null&&(ready===null||now>=ready);$("useSource").disabled=!ok;$("undoSource").disabled=!sourceUses.length;$("sourceStatus").textContent=now===null?"Укажите игровое время":ok?"Доступен" : "Недоступен до "+fmtGame(ready);if(now!==null)store.set("ecl4.game",{day:Number($("gameDay").value),time:$("gameTime").value});return ok}
-$("gameDay").oninput=sourceState;$("gameTime").oninput=sourceState;$("useSource").onclick=()=>{if(!sourceState())return;sourceUses.push(gameNow());store.set("ecl4.sourceUses",sourceUses);sourceState();copyText("(Активировать источник: резерв восстановлен до 100%, "+fmtGame(gameNow())+")")};$("undoSource").onclick=()=>{sourceUses.pop();store.set("ecl4.sourceUses",sourceUses);sourceState()};sourceState();
+function sourceState(){const now=gameNow(),last=sourceUses.at(-1),ready=last===undefined?null:last+1440;const ok=now!==null&&(ready===null||now>=ready);$("useSource").disabled=!ok;$("undoSource").disabled=!sourceUses.length;$("sourceStatus").textContent=now===null?"Укажите игровое время":ok?"Доступен" : "Недоступен до "+fmtGame(ready);if(now!==null)store.set("ecl5.game",{day:Number($("gameDay").value),time:$("gameTime").value});return ok}
+$("gameDay").oninput=sourceState;$("gameTime").oninput=sourceState;$("useSource").onclick=()=>{if(!sourceState())return;sourceUses.push(gameNow());store.set("ecl5.sourceUses",sourceUses);sourceState();copyText("(Активировать источник: резерв восстановлен до 100%, "+fmtGame(gameNow())+")")};$("undoSource").onclick=()=>{sourceUses.pop();store.set("ecl5.sourceUses",sourceUses);sourceState()};sourceState();
 
 renderSchools();renderSpells();
 renderKinds();renderDice();renderLines();renderHist();
