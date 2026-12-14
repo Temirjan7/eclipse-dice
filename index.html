@@ -100,7 +100,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;text-align:cent
 </head><body>
 
 <main>
-  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн · 26 ноября, 09:43</p>
+  <h1>Кубик Эклипса</h1><p class="label">Кампания V · Элиас Морн · 26 ноября, 16:31</p>
 
   <section>
     <p class="label">Что проверяем — можно несколько</p>
@@ -345,7 +345,7 @@ const gifts=[
 ["Двойное колдовство","Одновременно Колдовство и Разрушение; каждое оплачивается отдельно."],
 ["Магическое зрение","Видны магические потоки, зачарования и контуры; скрытые и сложные требуют проверки."]];
 for(const [name,desc] of gifts){const div=document.createElement("div");div.className="sh cp";div.dataset.copy=`(применить дар «${name}»)`;if(name==="Поглощение магии"){delete div.dataset.copy;div.className="sh"}const b=document.createElement("b");b.textContent=name;const d=document.createElement("p");d.className="d";d.textContent=desc;div.append(b,d);$("giftList").append(div)}
-const SNAP={version:"V-d87-0943-ashbell",day:87,time:"09:43",max:278.5,mana:99,binding:false,summons:2,lastDaily:86,dailyDay:87,train:false,med:false,credited:0,sourceReady:"26 ноября 19:28"};
+const SNAP={version:"V-d87-1631-wasteland",day:87,time:"16:31",max:278.5,mana:200.25,binding:false,summons:2,lastDaily:86,dailyDay:87,train:false,med:true,credited:0,sourceReady:"26 ноября 19:28"};
 const fresh=store.get("ecl5.snapshotVersion","")!==SNAP.version;
 let ledger=fresh?{...SNAP}:store.get("ecl5.ledger",{...SNAP});let previous=null;
 const TECH=[
